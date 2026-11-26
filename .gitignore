@@ -1,0 +1,12 @@
+*.db
+*.log
+*.partial
+*.pid
+*.sqlite
+.DS_Store
+.cache/
+.env*
+__pycache__/
+node_modules/
+data/all_files_build.json
+data/full_compiled_build.json
