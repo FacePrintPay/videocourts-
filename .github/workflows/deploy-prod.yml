@@ -1,47 +1,43 @@
 name: Production Build & GitHub Pages
 
 on:
-push:
-branches:
-  - main
-  - master
-workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
 
 permissions:
-contents: read
-pages: write
-id-token: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-group: pages
-cancel-in-progress: true
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-  - uses: actions/checkout@v4
-  - name: Assemble _site
-    run: |
-      mkdir -p _site
-      if [ -d dist ]; then
-        cp -r dist/* _site/
-      elif [ -d public ] && [ -f public/index.html ]; then
-        cp -r public/* _site/
-      fi
-      touch _site/.nojekyll
-      [ -f _site/index.html ] || printf '<h1>%s</h1>\n' "$GITHUB_REPOSITORY" > _site/index.html
-  - uses: actions/configure-pages@v5
-  - uses: actions/upload-pages-artifact@v3
-    with:
-      path: _site
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble _site
+        run: |
+          mkdir -p _site
+          if [ -d dist ]; then cp -r dist/* _site/; elif [ -d public ] && [ -f public/index.html ]; then cp -r public/* _site/; fi
+          touch _site/.nojekyll
+          [ -f _site/index.html ] || printf "<h1>%s</h1>\n" "$GITHUB_REPOSITORY" > _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
 
-deploy:
-needs: build
-runs-on: ubuntu-latest
-environment:
-  name: github-pages
-  url: ${{ steps.deployment.outputs.page_url }}
-steps:
-  - id: deployment
-    uses: actions/deploy-pages@v4
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
